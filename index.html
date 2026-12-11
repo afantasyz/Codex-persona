@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Codex Persona</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="renderer.js"></script>
+</head>
+<body>
+  <aside>
+    <div class="brand"><span class="brand-icon" aria-hidden="true">CP</span><div>Codex Persona<small>本地配置</small></div></div>
+    <nav aria-label="功能">
+      <button class="nav active" data-page="persona" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg>人格设定</button>
+      <button class="nav" data-page="rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"/></svg>全局与项目规则</button>
+      <button class="nav" data-page="hooks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3a3 3 0 1 0 6 0v9a6 6 0 1 1-12 0v-1l4 3m8-2V4"/></svg>Hooks</button>
+      <button class="nav" data-page="context"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></svg>上下文组装</button>
+      <button class="nav" data-page="requests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="7" cy="6" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="10" cy="18" r="1.6"/></svg>请求查看</button>
+    </nav>
+    <div class="aside-bottom"><button id="backups" class="quiet">打开备份目录</button><span>Codex Home</span><code id="home"></code></div>
+  </aside>
+  <main>
+    <header class="top"><h1 id="title">人格设定</h1><button id="reload" class="quiet">重新读取</button></header>
+    <div id="persona-controls" class="toolbar">
+      <label class="sr" for="persons">人格文件</label><select id="persons"></select>
+      <button id="choose-persona">打开文件</button><button id="create-persona">新建</button><button id="import-persona">导入旧插件人格</button>
+    </div>
+    <div id="scope-controls" class="toolbar" hidden>
+      <div class="segments" aria-label="作用范围"><button id="global" aria-pressed="true">全局</button><button id="project" aria-pressed="false">项目</button></div>
+      <button id="choose-project" hidden>选择目录</button><span id="project-path"></span>
+      <label id="rules-kind-label" hidden>规则文件 <select id="rules-kind"><option value="base">AGENTS.md</option><option value="override">AGENTS.override.md</option></select></label>
+    </div>
+    <section class="editor-shell" id="editor-shell">
+      <header class="editor-bar"><div><strong id="filename">—</strong><code id="file-path"></code></div><span id="badge" class="badge"></span></header>
+      <div id="hint" class="hint" hidden></div>
+      <div id="events" class="event-list" hidden></div>
+      <div id="hook-mode" class="toolbar inner" hidden><button id="hook-form-mode" aria-pressed="true">表单</button><button id="hook-raw-mode" aria-pressed="false">原始 JSON</button><span id="hook-managed-note"></span></div>
+      <div id="hook-form" hidden></div>
+      <label class="sr" for="editor">文件内容</label>
+      <textarea id="editor" disabled spellcheck="false" placeholder="请选择要编辑的文件"></textarea>
+      <footer><span id="status" role="status"></span><div class="actions"><button id="default-persona">使用内置指令</button><button id="apply-persona">设为当前人格</button><button class="primary" id="save" disabled>保存</button></div></footer>
+    </section>
+    <section id="context-settings" hidden>
+      <article class="request-card"><header class="top"><h2>本地说明</h2><span class="badge">全局</span></header>
+        <p class="fine">这些选项控制说明文字，不直接改变工具权限或子智能体能力。</p>
+        <div id="context-blocks"></div>
+      </article>
+      <article class="request-card"><header class="top"><h2>MCP 工具来源</h2></header>
+        <div id="context-servers"></div>
+      </article>
+      <footer class="context-footer"><span id="context-status" role="status"></span><div class="actions"><button id="context-preview">去请求查看</button><button id="context-save" class="primary" disabled>保存配置</button></div></footer>
+    </section>
+    <section id="requests" hidden>
+      <article class="request-card">
+        <header class="top"><h2>上下文预览</h2><div class="actions"><button id="preview-directory">选择目录</button><button id="make-preview" class="primary">生成预览</button></div></header>
+        <p class="fine" id="preview-dir">默认从用户主目录预览。</p>
+        <p class="fine">Codex 重新组装的输入列表，不是已有聊天的实际请求正文。</p>
+        <textarea id="prompt-preview" spellcheck="false" readonly aria-label="Codex 上下文 JSON" placeholder="生成后显示客户端输入。"></textarea>
+      </article>
+      <article class="request-card">
+        <header class="top"><h2>实际请求事件</h2><div class="actions"><button id="record-toggle">启用记录</button><button id="reload-requests" class="quiet">刷新</button></div></header>
+        <p class="fine" id="record-note"></p>
+        <div class="request-table" tabindex="0" aria-label="最近的请求事件"><table><thead><tr><th>时间</th><th>模型</th><th>事件</th><th>轮次 / 请求</th><th>Token</th></tr></thead><tbody id="request-rows"></tbody></table></div>
+      </article>
+      <p id="request-status" role="status"></p>
+    </section>
+  </main>
+  <dialog id="name-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title"></h2>
+    <label id="legacy-label" hidden>旧插件人格 <select id="legacy-profiles"></select></label>
+    <label>文件名 <input id="persona-name" maxlength="64" placeholder="例如：大肥龙"></label>
+    <p id="name-error" role="alert"></p>
+    <div class="actions"><button id="close-dialog">取消</button><button class="primary" id="make-persona">确定</button></div>
+  </dialog>
+</body>
+</html>
