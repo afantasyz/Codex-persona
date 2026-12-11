@@ -2,7 +2,7 @@
 
 独立 Windows 桌面应用。不依赖 Codex 插件、MCP 或代理；不会启动 Codex，也不执行编辑器中的 Hook。
 
-[[.\docs\ScreenShot_2026-12-11_165413_119.png]]
+![[./docs/ScreenShot_2026-12-11_165413_119.png]]
 
 ## 打开
 
